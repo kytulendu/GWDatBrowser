@@ -108,10 +108,11 @@ void CPreviewDlg::setSoundData( unsigned char* data, const MFTEntry& file, unsig
 {
 	resetDialog(data, file, index);
 
+	// Only attempt to play audio if BASS was successfully initialized
 	if (bassWorking)
 	{
 		stream = BASS_StreamCreateFile(TRUE, data, 0, file.uncompressedSize, BASS_STREAM_PRESCAN);
-		
+
 		if (repeatCtrl.GetCheck() == BST_CHECKED)
 			BASS_ChannelFlags(stream, BASS_SAMPLE_LOOP, -1);
 
@@ -119,12 +120,12 @@ void CPreviewDlg::setSoundData( unsigned char* data, const MFTEntry& file, unsig
 		DWORD len=BASS_StreamGetFilePosition(stream,BASS_FILEPOS_END); // file length
 		DWORD bitrate=(DWORD)(len/(125*time)+0.5); // bitrate (Kbps)
 
-		BASS_CHANNELINFO info; 
+		BASS_CHANNELINFO info;
 		BASS_ChannelGetInfo(stream, &info);
 
 		CString s;
 		s.Format(L"Bitrate: \t\t%d\nFrequency: \t%d kHz\nChannels: \t%s\nFormat: \t%s", bitrate, info.freq/1000, info.chans == 1 ? L"mono" : L"Stereo", info.ctype == BASS_CTYPE_STREAM_MP3 ? L"mp3" : L"unknown");
-		infoCtrl.SetWindowText(s);		
+		infoCtrl.SetWindowText(s);
 
 		slider.SetRangeMax((int)(time * 100));
 		slider.SetPos(0);
@@ -140,6 +141,12 @@ void CPreviewDlg::setSoundData( unsigned char* data, const MFTEntry& file, unsig
 		pauseCtrl.ShowWindow(SW_SHOW);
 		stopCtrl.ShowWindow(SW_SHOW);
 		repeatCtrl.ShowWindow(SW_SHOW);
+	}
+	else
+	{
+		// BASS not available - show message but don't crash
+		infoCtrl.ShowWindow(SW_SHOW);
+		infoCtrl.SetWindowText(L"Audio playback unavailable.\nbass.dll not found.\n\nPlace bass.dll in the application directory or system PATH to enable sound preview. You can download it there: https://www.un4seen.com/ , in the \"Download\" section, and select the one for your platform (like \"win32\" if you're on Windows).");
 	}
 }
 
@@ -284,20 +291,27 @@ BOOL CPreviewDlg::OnInitDialog()
 
 	SetMinTrackSize(CSize(rec.Width(), rec.Height()));
 
-	bassWorking = BASS_Init(-1,44100,0,GetSafeHwnd(),NULL);
+	// Try to initialize BASS audio library
+	// If bass.dll is not found, gracefully disable audio preview functionality
+	bassWorking = BASS_Init(-1, 44100, 0, GetSafeHwnd(), NULL);
 	if (!bassWorking)
-		MessageBox(L"BASS_Init() failed!");
+	{
+		// BASS initialization failed - audio preview will be disabled
+		// This is a graceful failure, not a critical error
+		// Users can still preview images and hex data
+		bassWorking = FALSE;
+	}
 
 	return TRUE;
 }
 
 void CPreviewDlg::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 {
-	CMenu contextMenu; 
-	CMenu* tracker = NULL; 
+	CMenu contextMenu;
+	CMenu* tracker = NULL;
 
 	//at first we'll load our menu
-	contextMenu.LoadMenu(IDR_CONTEXT); 
+	contextMenu.LoadMenu(IDR_CONTEXT);
 
 	MENUITEMINFO m;
 	m.cbSize = sizeof(m);
@@ -306,7 +320,7 @@ void CPreviewDlg::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 
 	if (imageCtrl->IsWindowVisible())
 	{
-		tracker = contextMenu.GetSubMenu(0); 
+		tracker = contextMenu.GetSubMenu(0);
 
 		switch(background)
 		{
@@ -329,7 +343,7 @@ void CPreviewDlg::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 	}
 	else if (m_hex_ctrl->IsWindowVisible())
 	{
-		tracker = contextMenu.GetSubMenu(1); 
+		tracker = contextMenu.GetSubMenu(1);
 
 		if (fieldAddress)
 			tracker->SetMenuItemInfo(ID_COLUMNS_SHOWADDRESS,&m);
@@ -360,10 +374,10 @@ void CPreviewDlg::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 			tracker->SetMenuItemInfo(ID_HEADER_SHOWASCII,&m);
 	}
 	else
-		tracker = contextMenu.GetSubMenu(3); 
+		tracker = contextMenu.GetSubMenu(3);
 
 	//show the context menu
-	tracker->TrackPopupMenu(TPM_LEFTALIGN | TPM_LEFTBUTTON | TPM_RIGHTBUTTON, point.x , point.y , this); 
+	tracker->TrackPopupMenu(TPM_LEFTALIGN | TPM_LEFTBUTTON | TPM_RIGHTBUTTON, point.x , point.y , this);
 }
 void CPreviewDlg::OnBnClickedPlay()
 {
@@ -403,7 +417,7 @@ void CPreviewDlg::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar)
 			killTimer();
 		else if (nSBCode == TB_ENDTRACK)
 		{
-			QWORD pos = BASS_ChannelSeconds2Bytes(stream, slider.GetPos()/100.0f);		
+			QWORD pos = BASS_ChannelSeconds2Bytes(stream, slider.GetPos()/100.0f);
 			BASS_ChannelSetPosition(stream, pos, BASS_POS_BYTE);
 			setTimer();
 

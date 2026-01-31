@@ -1,6 +1,8 @@
 ﻿
-Microsoft Visual Studio Solution File, Format Version 13.00
-# Visual Studio 2013
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36623.8 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "GWDatBrowser", "GWDatBrowser\GWDatBrowser.vcxproj", "{8DCE7FDD-E7F6-470B-BC9F-52D4A4BFCB2A}"
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ResizableLib", "ResizableLib\ResizableLib.vcxproj", "{0F41FE31-4C5A-4A6E-9511-F66413FDFCCF}"
@@ -11,16 +13,19 @@ Global
 		Release|Win32 = Release|Win32
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{8DCE7FDD-E7F6-470B-BC9F-52D4A4BFCB2A}.Debug|Win32.ActiveCfg = Debug|Win32
-		{8DCE7FDD-E7F6-470B-BC9F-52D4A4BFCB2A}.Debug|Win32.Build.0 = Debug|Win32
+		{8DCE7FDD-E7F6-470B-BC9F-52D4A4BFCB2A}.Debug|Win32.ActiveCfg = Release|Win32
+		{8DCE7FDD-E7F6-470B-BC9F-52D4A4BFCB2A}.Debug|Win32.Build.0 = Release|Win32
 		{8DCE7FDD-E7F6-470B-BC9F-52D4A4BFCB2A}.Release|Win32.ActiveCfg = Release|Win32
 		{8DCE7FDD-E7F6-470B-BC9F-52D4A4BFCB2A}.Release|Win32.Build.0 = Release|Win32
-		{0F41FE31-4C5A-4A6E-9511-F66413FDFCCF}.Debug|Win32.ActiveCfg = Debug|Win32
-		{0F41FE31-4C5A-4A6E-9511-F66413FDFCCF}.Debug|Win32.Build.0 = Debug|Win32
+		{0F41FE31-4C5A-4A6E-9511-F66413FDFCCF}.Debug|Win32.ActiveCfg = Release|Win32
+		{0F41FE31-4C5A-4A6E-9511-F66413FDFCCF}.Debug|Win32.Build.0 = Release|Win32
 		{0F41FE31-4C5A-4A6E-9511-F66413FDFCCF}.Release|Win32.ActiveCfg = Release|Win32
 		{0F41FE31-4C5A-4A6E-9511-F66413FDFCCF}.Release|Win32.Build.0 = Release|Win32
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {F26AC7B8-CE2A-4294-AE1F-443DFB64A5D7}
 	EndGlobalSection
 EndGlobal
